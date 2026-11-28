@@ -4,6 +4,7 @@ import streamlit.components.v1 as components
 from google import genai
 from google.genai import types
 import json
+import html
 
 st.set_page_config(
     page_title="SEE Navigation",
@@ -53,8 +54,8 @@ h1, h2, h3, p, label {
     margin-top: 20px;
     direction: rtl;
     text-align: right;
-    font-size: 21px;
-    line-height: 1.8;
+    font-size: 23px;
+    line-height: 1.7;
     color: white;
 }
 .stButton button {
@@ -81,6 +82,15 @@ h1, h2, h3, p, label {
     font-size: 14px;
     margin-top: 25px;
 }
+.test-label {
+    background: #4a351c;
+    border: 1px solid #c58b35;
+    padding: 12px;
+    border-radius: 12px;
+    color: #ffe3a0;
+    text-align: center;
+    font-weight: bold;
+}
 </style>
 """, unsafe_allow_html=True)
 
@@ -89,8 +99,14 @@ st.markdown("""
 <div class="header">
     <div class="logo">👁️</div>
     <h1>SEE NAVIGATION</h1>
-    <p class="subtitle">עוזר הראייה החכם שלך</p>
-    <p class="subtitle">מזהים מכשולים ומקבלים הנחיות קוליות</p>
+    <p class="subtitle">עוזר ראייה חכם</p>
+    <p class="subtitle">זיהוי מכשולים והנחיות קוליות</p>
+</div>
+""", unsafe_allow_html=True)
+
+st.markdown("""
+<div class="test-label">
+    🧪 מצב ניסוי בלבד – הוראות הכיוון אינן מיועדות לניווט אמיתי
 </div>
 """, unsafe_allow_html=True)
 
@@ -108,7 +124,7 @@ MODEL = "gemini-3.8-flash"
 st.markdown("""
 <div class="panel">
     <h2>📸 סריקת הסביבה</h2>
-    <p>צלם תמונה כדי לזהות מכשולים ואפשרויות מעבר שנראות לעין.</p>
+    <p>צלם תמונה מבוקרת כדי לבדוק את זיהוי המכשולים והכיוונים.</p>
 </div>
 """, unsafe_allow_html=True)
 
@@ -119,11 +135,15 @@ photo = st.camera_input(
 
 if photo is not None:
 
-    st.image(photo, caption="התמונה שצולמה", use_container_width=True)
+    st.image(
+        photo,
+        caption="התמונה שצולמה",
+        use_container_width=True
+    )
 
     if st.button("🧭 נתח את הדרך"):
 
-        with st.spinner("SEE סורקת את הסביבה..."):
+        with st.spinner("SEE מנתחת את התמונה..."):
 
             try:
                 image_bytes = photo.getvalue()
@@ -136,40 +156,40 @@ if photo is not None:
                             mime_type=photo.type or "image/jpeg"
                         ),
                         """
-אתה SEE NAVIGATION, עוזר ראייה קולי.
+אתה SEE NAVIGATION במצב ניסוי.
 
-המטרה:
-לזהות מכשולים בתמונה ולתת מידע קצר ושימושי בעברית.
+המטרה היא לבדוק האם ניתן לזהות מכשולים ולבחור כיוון אפשרי בתמונה.
 
-בדוק:
-1. האם יש מכשול במסלול הנראה?
+נתח:
+1. האם יש מכשול במסלול?
 2. מהו המכשול?
-3. האם נראה מרווח מצד ימין או מצד שמאל?
-4. האם התמונה מאפשרת לזהות בבירור את גבולות המעבר?
-5. האם יש מדרגות, שפת מדרכה או סכנה אפשרית?
+3. האם נראה מרווח מצד ימין?
+4. האם נראה מרווח מצד שמאל?
+5. האם יש מכשול נוסף באחד הצדדים?
 
-הנחיות לתשובה:
-- השתמש במשפטים קצרים מאוד.
-- דבר בסגנון של הוראות ניווט קוליות.
-- ציין את סוג המכשול ואת הצד שבו הוא נראה.
-- אם נראה מרווח, תאר אותו כאפשרות בלבד ולא כהוראה לעבור.
-- אל תאמר "פנה שמאלה" או "פנה ימינה" כאילו הכיוון בטוח.
-- אם יש מדרגות, אמור לעצור ולהיזהר.
-- אם התמונה לא ברורה, אמור שאינך בטוח.
-- אל תנחש מרחקים.
+החזר הוראה קצרה בסגנון Waze, לצורך ניסוי בתמונות בלבד.
 
 דוגמאות:
-"עצור. יש כיסא לפניך. נראה מרווח בצד שמאל, אך צריך לבדוק אותו לפני מעבר."
+"יש אופני כושר לפניך. פנה שמאלה."
+"יש כיסא לפניך. פנה ימינה."
+"עצור! יש מדרגות לפניך."
+"יש מכשול לפניך. אין כיוון מעבר ברור."
+"לא זוהה מכשול ברור בתמונה."
 
-"זהירות. נראות מדרגות לפניך. עצור והיעזר באמצעי הניידות שלך."
-
-"יש קופסה במסלול הנראה. לא ניתן לקבוע מהתמונה אם אפשר לעבור לידה."
-
-"לא זיהיתי מכשול ברור בתמונה. אין בכך הבטחה שהדרך פנויה."
+כללים:
+- בחר שמאלה רק אם נראה מרווח בצד שמאל ואין בו מכשול גלוי.
+- בחר ימינה רק אם נראה מרווח בצד ימין ואין בו מכשול גלוי.
+- אם שני הצדדים נראים חסומים או לא ברורים, אמור לעצור.
+- אם יש מדרגות או סכנה משמעותית, התרֵע עליהן.
+- אל תמציא מכשולים או מעברים.
+- אל תנחש מרחקים.
+- אל תוסיף תיאורים ארוכים.
+- החזר משפט אחד או שניים בלבד.
+- אם אינך בטוח, אמור זאת.
 
 חשוב:
-התמונה היא תמונה בודדת ואינה מספקת מידע על תנועה, עומק או מכשולים מחוץ לשדה הראייה.
-לעולם אל תבטיח שהמסלול בטוח.
+ההוראה היא הצעת כיוון ניסיונית המבוססת על תמונה בודדת בלבד.
+אין אפשרות לוודא באמצעות התמונה שהמסלול אכן פנוי או בטוח.
 """
                     ]
                 )
@@ -185,19 +205,19 @@ if photo is not None:
                 st.error("לא הצלחנו לנתח את התמונה.")
                 st.caption(str(e))
 
-# הצגת התוצאה
+# הצגת תוצאה
 if "see_result" in st.session_state:
 
     result = st.session_state["see_result"]
 
     st.markdown("""
     <div class="result">
-        <h2>🧭 הנחיית SEE</h2>
+        <h2>🧭 הוראת SEE</h2>
     </div>
     """, unsafe_allow_html=True)
 
     st.markdown(
-        f'<div class="result">{result}</div>',
+        f'<div class="result">{html.escape(result)}</div>',
         unsafe_allow_html=True
     )
 
@@ -222,7 +242,7 @@ if "see_result" in st.session_state:
                 font-weight:bold;
                 width:100%;
             ">
-                🔊 השמע הנחיה
+                🔊 השמע הוראה
             </button>
         </div>
 
@@ -239,7 +259,7 @@ if "see_result" in st.session_state:
 
                 const speech = new SpeechSynthesisUtterance(message);
                 speech.lang = "he-IL";
-                speech.rate = 0.9;
+                speech.rate = 0.95;
                 speech.pitch = 1;
 
                 window.speechSynthesis.speak(speech);
@@ -254,9 +274,8 @@ if "see_result" in st.session_state:
 # אזהרת בטיחות
 st.markdown("""
 <div class="warning">
-⚠️ SEE היא מערכת ניסיונית המבוססת על תמונה בודדת.
-אין להשתמש בה להחלטה אם הדרך בטוחה או להכוונת הליכה עצמאית.
-יש להמשיך להשתמש באמצעי הניידות הרגילים.
+🧪 מצב ניסוי בלבד. הוראות פנייה נוצרות מתוך תמונה בודדת ואינן מאמתות שהמעבר פנוי.
+אין להשתמש בהן להליכה או לניווט עצמאי.
 </div>
 
 <p style="
